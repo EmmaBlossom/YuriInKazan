@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>План поездки — 17–18 сентября 2025</title>
+  <meta name="description" content="Красивое и адаптивное расписание на 17–18 сентября 2025 с возможностью сдвига времени всех событий выбранного дня." />
+  <style>
+    :root{
+      --bg: #0b1220;
+      --card: #121a2b;
+      --muted: #93a4c1;
+      --text: #e8eefc;
+      --brand: #7aa2ff;
+      --brand-2:#44d1b6;
+      --border: rgba(255,255,255,0.08);
+      --shadow: 0 10px 30px rgba(0,0,0,0.35);
+      --radius: 18px;
+    }
+    html,body{height:100%}
+    body{
+      margin:0; font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 20% -10%, #12203a, transparent 60%),
+                  radial-gradient(900px 600px at 110% 10%, #13233f, transparent 50%),
+                  var(--bg);
+      color:var(--text);
+    }
+    .container{max-width:1050px;margin-inline:auto;padding:24px}
+    header{
+      display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap
+    }
+    .title{
+      display:flex;align-items:center;gap:14px
+    }
+    .logo{
+      width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand-2));
+      box-shadow:0 8px 25px rgba(68,209,182,0.25), inset 0 0 20px rgba(255,255,255,0.15);
+    }
+    h1{font-size:clamp(20px,2.4vw,28px);margin:0}
+    .subtitle{color:var(--muted);font-size:14px}
+
+    .tabs{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+    .tab{
+      padding:10px 14px;border:1px solid var(--border);border-radius:999px;background-color:rgba(255,255,255,0.02);
+      cursor:pointer;user-select:none;transition:.2s;display:flex;align-items:center;gap:10px
+    }
+    .tab[aria-selected="true"]{background:linear-gradient(135deg,rgba(122,162,255,.2),rgba(68,209,182,.2));border-color:transparent}
+
+    .panel{margin-top:18px;display:grid;grid-template-columns:1fr;gap:18px}
+
+    .controls{
+      display:flex;gap:10px;flex-wrap:wrap;align-items:center
+    }
+    .btn{
+      appearance:none;border:1px solid var(--border);background:rgba(255,255,255,0.03);color:var(--text);
+      padding:10px 14px;border-radius:12px;font-weight:600;cursor:pointer;transition:.2s;box-shadow:var(--shadow);
+    }
+    .btn:hover{transform:translateY(-1px);}
+    .btn:active{transform:translateY(0)}
+    .btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand-2));border-color:transparent}
+
+    .day-card{
+      border:1px solid var(--border);background:linear-gradient(180deg,rgba(255,255,255,0.03),rgba(255,255,255,0));
+      border-radius:var(--radius);padding:14px 14px;box-shadow:var(--shadow)
+    }
+
+    .timeline{position:relative;padding-left:18px}
+    .timeline::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom, var(--brand), transparent)}
+
+    .event{position:relative;display:grid;grid-template-columns:90px 1fr;gap:14px;padding:12px;border-radius:14px;
+      border:1px solid var(--border);background:rgba(255,255,255,0.02);margin:10px 0}
+    .event::before{content:"";position:absolute;left:-1px;top:22px;width:10px;height:10px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px rgba(122,162,255,0.25)}
+    .event .time{font-variant-numeric:tabular-nums;display:flex;gap:6px;align-items:center}
+    .event .time .range{color:var(--muted);font-size:13px}
+    .event .title{font-weight:700}
+    .event .meta{color:var(--muted);font-size:14px}
+
+    .event .actions{display:flex;gap:8px;align-items:center;margin-top:6px}
+    .chip{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+
+    .footer-note{color:var(--muted);font-size:13px;margin-top:10px}
+
+    /* Modal */
+    dialog{border:none;border-radius:16px;padding:0;background:var(--card);color:var(--text);box-shadow:var(--shadow);width:min(480px,92vw)}
+    dialog::backdrop{background:rgba(0,0,0,.55)}
+    .modal{padding:18px}
+    .modal h3{margin:0 0 8px}
+    .field{display:grid;gap:6px;margin:10px 0}
+    .field input[type="time"], .field input[type="text"]{
+      width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--border);
+      background:rgba(255,255,255,0.03);padding:10px 12px;color:var(--text);font-size:15px
+    }
+    .modal .row{display:flex;gap:10px;flex-wrap:wrap}
+    .modal .right{margin-left:auto}
+
+    .small{font-size:12px;color:var(--muted)}
+
+    /* Responsive */
+    @media (min-width: 820px){
+      .panel{grid-template-columns: 1.2fr .8fr}
+      .day-card.sticky{position:sticky;top:16px;align-self:start}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>План на 17–18 сентября 2025</h1>
+          <div class="subtitle">Адаптивное расписание с «умным» сдвигом времени для выбранного дня</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="exportBtn" title="Скачать HTML с вашими изменениями">Экспортировать</button>
+        <button class="btn" id="resetBtn" title="Вернуть исходные времена">Сбросить</button>
+        <a class="btn primary" href="#" id="helpBtn">Как сдвигать время?</a>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Дни">
+      <button class="tab" role="tab" aria-selected="true" id="tab-0">17 сентября (ср)</button>
+      <button class="tab" role="tab" aria-selected="false" id="tab-1">18 сентября (чт)</button>
+    </nav>
+
+    <section class="panel" id="content">
+      <!-- Левая колонка: события -->
+      <div class="day-card">
+        <div class="timeline" id="timeline"></div>
+        <div class="footer-note">Нажмите по времени события, чтобы отредактировать. При сохранении все события выбранного дня сдвинутся на ту же дельту.</div>
+      </div>
+      <!-- Правая колонка: краткая сводка -->
+      <aside class="day-card sticky" id="summary">
+        <h3 style="margin:6px 0 2px">Сводка дня</h3>
+        <div class="meta small" id="summaryDate"></div>
+        <div style="margin-top:10px" id="stats"></div>
+        <div style="margin-top:12px">
+          <span class="chip">Сдвиг дня: <span id="shiftInfo">0 мин</span></span>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <!-- Модалка редактирования времени -->
+  <dialog id="editDialog">
+    <form method="dialog" class="modal" id="editForm">
+      <h3>Изменить время события</h3>
+      <div class="small" id="editTitle"></div>
+      <div class="row">
+        <div class="field" style="flex:1">
+          <label for="startTime">Начало</label>
+          <input type="time" id="startTime" required>
+        </div>
+        <div class="field" style="flex:1" id="endWrap">
+          <label for="endTime">Окончание</label>
+          <input type="time" id="endTime">
+          <div class="small">Длительность сохранится, а весь день сдвинется на ту же дельту.</div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" value="cancel">Отмена</button>
+        <div class="right"></div>
+        <button class="btn primary" value="save">Сохранить и сдвинуть день</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    // --- ДАННЫЕ ---
+    const initialData = [
+      {
+        date: '2025-09-17',
+        label: '17 сентября 2025, среда',
+        events: [
+          { start: '17:00', title: 'Встреча — Парк Отель, Островского 67' },
+          { start: '17:20', title: 'Прогулка до парка Театра Кукол (по пути старообрядческая церковь)' },
+          { start: '17:30', end: '18:30', title: 'Парк "Туган Авылым" — ужин в ресторане' },
+          { start: '18:40', title: 'Закабанная мечеть' },
+          { start: '18:50', title: 'Новый Театр Камала' },
+          { start: '19:00', title: 'Прогулка по набережной озера Кабан' },
+          { start: '19:20', title: 'Начало прогулки по Старо-Татарской слободе' },
+          { start: '19:40', title: 'Старый Театр Камала и аллея' },
+          { start: '20:00', title: 'Столбова и кофе' },
+          { start: '21:00', title: 'Возвращение — Парк Отель, Островского 67' },
+        ]
+      },
+      {
+        date: '2025-09-18',
+        label: '18 сентября 2025, четверг',
+        events: [
+          { start: '11:00', title: 'Встреча — Парк Отель, Островского 67' },
+          { start: '11:35', end: '12:10', title: 'Кремль и Кул Шариф' },
+          { start: '12:10', end: '13:10', title: 'Обед в «Татар by Tybatay»' },
+          { start: '13:30', title: 'Набережная прогулка туда и обратно' },
+          { start: '14:40', title: 'Мечеть Ирек и Дворец Земледельцев' },
+          { start: '14:55', title: 'Парк Чёрное озеро и кофе в «Ураган Сарай»' },
+          { start: '15:05', title: 'КФУ — главное здание' },
+          { start: '15:25', title: 'Возвращение — Парк Отель, Островского 67' },
+        ]
+      }
+    ];
+
+    // Рабочая копия (мутируем при сдвигах)
+    let data = JSON.parse(JSON.stringify(initialData));
+    let activeDay = 0; // индекс дня
+    const dayShift = { 0: 0, 1: 0 }; // накопленный сдвиг в минутах на день
+
+    // --- УТИЛИТЫ ВРЕМЕНИ ---
+    const toMinutes = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
+    const pad = n => String(n).padStart(2,'0');
+    const fromMinutes = mins => { mins = (mins % (24*60) + 24*60) % (24*60); const h=Math.floor(mins/60), m=mins%60; return `${pad(h)}:${pad(m)}`; };
+
+    // --- РЕНДЕР ---
+    const timelineEl = document.getElementById('timeline');
+    const summaryDateEl = document.getElementById('summaryDate');
+    const statsEl = document.getElementById('stats');
+    const shiftInfoEl = document.getElementById('shiftInfo');
+
+    function render(){
+      const day = data[activeDay];
+      summaryDateEl.textContent = day.label;
+      shiftInfoEl.textContent = (dayShift[activeDay] > 0 ? '+' : '') + dayShift[activeDay] + ' мин';
+
+      // Stats
+      const total = day.events.length;
+      const ranged = day.events.filter(e=>e.end).length;
+      statsEl.innerHTML = `<div class="chip">Всего событий: ${total}</div> <div class="chip">С диапазоном: ${ranged}</div>`;
+
+      timelineEl.innerHTML = '';
+      day.events.forEach((ev, idx)=>{
+        const card = document.createElement('div');
+        card.className = 'event';
+        card.innerHTML = `
+          <div class="time">
+            <button class="btn" style="padding:6px 10px" data-edit="${idx}">${ev.start}</button>
+            ${ev.end ? `<span class="range">— ${ev.end}</span>`:''}
+          </div>
+          <div>
+            <div class="title">${ev.title}</div>
+            <div class="actions">
+              <span class="chip">Кликните время, чтобы сдвинуть день</span>
+            </div>
+          </div>
+        `;
+        timelineEl.appendChild(card);
+      });
+    }
+
+    // --- ТАБЫ ---
+    const tabs = [...document.querySelectorAll('.tab')];
+    tabs.forEach((t,i)=>{
+      t.addEventListener('click',()=>{
+        tabs.forEach(b=>b.setAttribute('aria-selected','false'));
+        t.setAttribute('aria-selected','true');
+        activeDay = i; render();
+      })
+    });
+
+    // --- МОДАЛКА РЕДАКТИРОВАНИЯ ---
+    const editDialog = document.getElementById('editDialog');
+    const editForm = document.getElementById('editForm');
+    const editTitle = document.getElementById('editTitle');
+    const startTime = document.getElementById('startTime');
+    const endTime = document.getElementById('endTime');
+    const endWrap = document.getElementById('endWrap');
+
+    timelineEl.addEventListener('click',(e)=>{
+      const btn = e.target.closest('button[data-edit]');
+      if(!btn) return;
+      const idx = +btn.dataset.edit;
+      const ev = data[activeDay].events[idx];
+
+      editTitle.textContent = ev.title;
+      startTime.value = ev.start;
+      if(ev.end){ endWrap.style.display='block'; endTime.value = ev.end; }
+      else { endWrap.style.display='none'; endTime.value=''; }
+
+      editDialog.returnValue = '';
+      editDialog.showModal();
+
+      editForm.onsubmit = (se)=>{
+        // HTML <dialog> отдаёт value из нажатой кнопки
+      };
+
+      editDialog.addEventListener('close', ()=>{
+        if(editDialog.returnValue !== 'save') return;
+        const oldStart = toMinutes(ev.start);
+        const newStart = toMinutes(startTime.value);
+        const delta = newStart - oldStart; // в минутах
+        if(delta === 0) return; // ничего не менять
+
+        // Применяем дельту ко всем событиям ДНЯ
+        const day = data[activeDay];
+        day.events = day.events.map(it=>{
+          const next = {...it};
+          next.start = fromMinutes(toMinutes(it.start) + delta);
+          if(it.end) next.end = fromMinutes(toMinutes(it.end) + delta);
+          return next;
+        });
+        dayShift[activeDay] += delta;
+        render();
+      }, { once: true });
+    });
+
+    // Кнопки шапки
+    document.getElementById('resetBtn').addEventListener('click',()=>{
+      data = JSON.parse(JSON.stringify(initialData));
+      dayShift[0]=0; dayShift[1]=0; render();
+    });
+
+    document.getElementById('helpBtn').addEventListener('click',(e)=>{
+      e.preventDefault();
+      alert('Как сдвигать время:\n\n1) Выберите нужный день сверху.\n2) Нажмите на время любого события.\n3) Введите новое время начала.\n4) Нажмите «Сохранить и сдвинуть день».\n\nВсе события выбранного дня автоматически сдвинутся на ту же дельту (диапазоны сохраняют длительность).');
+    });
+
+    // Экспорт текущего HTML (с состоянием)
+    document.getElementById('exportBtn').addEventListener('click',()=>{
+      const blob = new Blob([
+        '<!doctype html>\n'+document.documentElement.outerHTML.replace(
+          /const initialData = \[[\s\S]*?\];/,
+          'const initialData = '+JSON.stringify(data,null,2)+';'
+        )
+      ], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'index.html'; a.click();
+      setTimeout(()=>URL.revokeObjectURL(url), 1000);
+    });
+
+    // Первичный рендер
+    render();
+  </script>
+</body>
+</html>
